@@ -1,0 +1,22 @@
+site_name: DetectionData
+site_description: Shared OpenCV-free C++20 and Python detection data structures
+repo_url: https://github.com/imessam/DetectionData
+repo_name: imessam/DetectionData
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [python]
+
+nav:
+  - Home: index.md
+  - C++ API: cpp_api.md
+  - Python API: python_api.md
+  - Changelog: changes.md

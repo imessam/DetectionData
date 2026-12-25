@@ -1,0 +1,45 @@
+#include "detection.h"
+#ifdef HAVE_OPENCV
+#include "detection_cv.hpp"
+#endif
+#include <gtest/gtest.h>
+
+TEST(DetectionDataTest, StructConstructionAndDefaults) {
+  const detectiondata::BoundingBox box(10, 20, 30, 40);
+  EXPECT_EQ(box.x_left, 10);
+  EXPECT_EQ(box.y_top, 20);
+  EXPECT_EQ(box.width, 30);
+  EXPECT_EQ(box.height, 40);
+
+  const detectiondata::NormalizedBoundingBox nbox(0.1F, 0.2F, 0.3F, 0.4F);
+  EXPECT_FLOAT_EQ(nbox.x_left, 0.1F);
+  EXPECT_FLOAT_EQ(nbox.height, 0.4F);
+
+  detectiondata::Detection det;
+  det.box = box;
+  det.normalized_box = nbox;
+  det.conf = 0.9F;
+  det.class_id = 2;
+  EXPECT_TRUE(det.mask.empty());
+  EXPECT_FALSE(det.is_tracked);
+  EXPECT_EQ(det.track_id, -1);
+
+  detectiondata::Detections batch;
+  batch.vec_detections.push_back(det);
+  batch.fps_detection = 30.0F;
+  ASSERT_EQ(batch.vec_detections.size(), 1U);
+  EXPECT_EQ(batch.vec_detections.front().class_id, 2);
+}
+
+#ifdef HAVE_OPENCV
+TEST(DetectionDataTest, MaskOpenCvRoundTrip) {
+  cv::Mat mask = cv::Mat::zeros(16, 24, CV_8UC1);
+  mask(cv::Rect(4, 4, 8, 8)).setTo(255);
+  const detectiondata::Mask raw = detectiondata::maskFromCvMat(mask);
+  ASSERT_FALSE(raw.empty());
+  EXPECT_EQ(raw.height, 16);
+  EXPECT_EQ(raw.width, 24);
+  const cv::Mat view = detectiondata::maskToCvMatView(raw);
+  EXPECT_EQ(cv::countNonZero(view), 64);
+}
+#endif
