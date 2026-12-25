@@ -35,11 +35,33 @@ TEST(DetectionDataTest, StructConstructionAndDefaults) {
 TEST(DetectionDataTest, MaskOpenCvRoundTrip) {
   cv::Mat mask = cv::Mat::zeros(16, 24, CV_8UC1);
   mask(cv::Rect(4, 4, 8, 8)).setTo(255);
-  const detectiondata::Mask raw = detectiondata::maskFromCvMat(mask);
-  ASSERT_FALSE(raw.empty());
-  EXPECT_EQ(raw.height, 16);
-  EXPECT_EQ(raw.width, 24);
-  const cv::Mat view = detectiondata::maskToCvMatView(raw);
-  EXPECT_EQ(cv::countNonZero(view), 64);
+  const auto raw = detectiondata::DetectionCv::maskFromCvMat(mask);
+  ASSERT_TRUE(raw.has_value());
+  ASSERT_FALSE(raw->empty());
+  EXPECT_EQ(raw->height, 16);
+  EXPECT_EQ(raw->width, 24);
+
+  const auto view = detectiondata::DetectionCv::maskToCvMatView(*raw);
+  ASSERT_TRUE(view.has_value());
+  EXPECT_EQ(cv::countNonZero(*view), 64);
+
+  const detectiondata::Mask empty_mask;
+  const auto empty_view =
+      detectiondata::DetectionCv::maskToCvMatView(empty_mask);
+  ASSERT_FALSE(empty_view.has_value());
+  EXPECT_EQ(empty_view.error(), detectiondata::DetectionDataError::EmptyMask);
+
+  const cv::Mat empty_mat;
+  const auto empty_raw = detectiondata::DetectionCv::maskFromCvMat(empty_mat);
+  ASSERT_FALSE(empty_raw.has_value());
+  EXPECT_EQ(empty_raw.error(), detectiondata::DetectionDataError::EmptyMask);
+
+  const cv::Mat two_ch = cv::Mat::zeros(4, 4, CV_8UC2);
+  const auto bad_ch = detectiondata::DetectionCv::maskFromCvMat(two_ch);
+  ASSERT_FALSE(bad_ch.has_value());
+  EXPECT_EQ(bad_ch.error(),
+            detectiondata::DetectionDataError::UnsupportedChannels);
+  EXPECT_FALSE(
+      detectiondata::DetectionCv::errorToString(bad_ch.error()).empty());
 }
 #endif

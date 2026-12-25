@@ -1,6 +1,6 @@
 # DetectionData
 
-Shared OpenCV-free **C++20** and **Python** detection data structures (`BoundingBox`, `NormalizedBoundingBox`, `Mask`, `Detection`, `Detections`) with an optional OpenCV `Mask` bridge (`detection_cv.hpp`).
+Shared OpenCV-free **C++23** and **Python** detection data structures (`BoundingBox`, `NormalizedBoundingBox`, `Mask`, `Detection`, `Detections`) with an optional OpenCV `Mask` bridge (`detection_cv.hpp`, `DetectionCv` returning `std::expected<..., DetectionDataError>`).
 
 ## CMake Submodule Usage
 

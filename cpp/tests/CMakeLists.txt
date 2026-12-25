@@ -14,7 +14,7 @@ endif()
 include(GoogleTest)
 
 add_executable(test_detection_data test_detection_data.cpp)
-target_compile_features(test_detection_data PRIVATE cxx_std_20)
+target_compile_features(test_detection_data PRIVATE cxx_std_23)
 target_link_libraries(test_detection_data PRIVATE detection_data::detection_data GTest::gtest_main)
 
 find_package(OpenCV QUIET)
